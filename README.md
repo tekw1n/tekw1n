@@ -60,10 +60,6 @@ Highlight: procedural 3D mushroom models whose colours and surface detail are de
 - 3D on the web with Three.js
 - Numerical methods and statistics
 
-## Activity
-
-<img src="https://raw.githubusercontent.com/tekw1n/tekw1n/output/contributions.svg" width="100%" alt="GitHub contribution calendar for the last year">
-
 ## Connect
 
 [LinkedIn](https://www.linkedin.com/in/ali-kaan-turan-61776738b/) · [LeetCode](https://leetcode.com/u/tekw1n/) · [Email](mailto:alikaanturan@gmail.com)
