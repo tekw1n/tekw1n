@@ -27,21 +27,17 @@ Also: Leaflet for maps, Python for numerical reference scripts.
 
 Game jam project. My part: stone-pushing, portal and launch mechanics, main menu UI and audio integration. `Unity` `C#`
 
-### AniJam · team project, private
+### AniJam · team project
 
 Audio system: audio manager, enemy and torch sounds, music integration. `Unity` `C#`
 
-### TowerDefense-V · team project, private
+### TowerDefense-V · team project
 
 Card-effect pipeline and merchant logic with unit tests. `Unity` `C#`
 
-### MatruskaJam · team project, private
+### MatruskaJam · team project
 
 Dash, shell and movement mechanics and enemy AI. `Unity` `C#`
-
-### [PlaneRaper](https://github.com/tekw1n/PlaneRaper) · solo
-
-Small shooter with enemy spawning and power-ups. `Unity` `C#`
 
 ## Projects
 
@@ -63,6 +59,10 @@ Highlight: procedural 3D mushroom models whose colours and surface detail are de
 - Unity gameplay architecture
 - 3D on the web with Three.js
 - Numerical methods and statistics
+
+## Activity
+
+<img src="https://raw.githubusercontent.com/tekw1n/tekw1n/output/contributions.svg" width="100%" alt="GitHub contribution calendar for the last year">
 
 ## Connect
 
