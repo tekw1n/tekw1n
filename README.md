@@ -21,15 +21,29 @@ My approach is to keep the core logic separate, test the parts that are easy to 
 
 Also: Leaflet for maps, Python for numerical reference scripts.
 
-## Featured Projects
+## Games
 
-### [EsoesGameJam](https://github.com/Ennes-ai/EsoesGameJam)
+### [EsoesGameJam](https://github.com/Ennes-ai/EsoesGameJam) · team VantaForge
 
-A game jam project by team VantaForge. `Unity` `C#`
+Game jam project. My part: stone-pushing, portal and launch mechanics, main menu UI and audio integration. `Unity` `C#`
 
-My part: stone-pushing, portal and launch mechanics, main menu UI and audio integration.
+### AniJam · team project, private
 
-In private team repositories I have also built a card-effect pipeline and merchant logic with unit tests (TowerDefense-V), and dash, shell and movement mechanics and enemy AI (MatruskaJam).
+Audio system: audio manager, enemy and torch sounds, music integration. `Unity` `C#`
+
+### TowerDefense-V · team project, private
+
+Card-effect pipeline and merchant logic with unit tests. `Unity` `C#`
+
+### MatruskaJam · team project, private
+
+Dash, shell and movement mechanics and enemy AI. `Unity` `C#`
+
+### [PlaneRaper](https://github.com/tekw1n/PlaneRaper) · solo
+
+Small shooter with enemy spawning and power-ups. `Unity` `C#`
+
+## Projects
 
 ### [Statistical Analysis Platform](https://github.com/tekw1n/istatistik-analiz-platformu) · [Live demo](https://tekw1n.github.io/istatistik-analiz-platformu/)
 
@@ -45,6 +59,7 @@ Highlight: procedural 3D mushroom models whose colours and surface detail are de
 
 ## Currently
 
+- Focused on game development, currently building a new game with a team
 - Unity gameplay architecture
 - 3D on the web with Three.js
 - Numerical methods and statistics
