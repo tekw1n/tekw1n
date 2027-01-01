@@ -19,14 +19,12 @@ I keep the core logic separate, test the parts that are easy to get wrong, and s
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/tekw1n/PlaneRaper"><img src="assets/card-planeraper.svg" width="100%" alt="Pixel spaceship firing at enemies in time with an equalizer"></a>
       <h3><a href="https://github.com/tekw1n/PlaneRaper">PlaneRaper</a></h3>
       <p>One-handed, portrait, 16-bit arcade space shooter for Android and iOS. In development.</p>
       <p><strong>Highlight:</strong> shots and kills play the chords of the soundtrack, on top of tactical slow motion, combos, Fever and reactor chain explosions.</p>
       <p><code>Unity 6</code> <code>C#</code> <code>URP</code></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/Ennes-ai/EsoesGameJam"><img src="assets/card-esoes.svg" width="100%" alt="Pixel hero pushing a stone into one portal and launching it out of another"></a>
       <h3><a href="https://github.com/Ennes-ai/EsoesGameJam">EsoesGameJam</a></h3>
       <p>Game jam project with team VantaForge.</p>
       <p><strong>My part:</strong> stone-pushing, portal and launch mechanics, main menu UI and audio integration.</p>
@@ -35,14 +33,12 @@ I keep the core logic separate, test the parts that are easy to get wrong, and s
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/tekw1n/istatistik-analiz-platformu"><img src="assets/card-statistics.svg" width="100%" alt="Pixel histogram with a fitted normal curve"></a>
       <h3><a href="https://github.com/tekw1n/istatistik-analiz-platformu">Statistical Analysis Platform</a></h3>
       <p>Interactive probability distributions and chi-square goodness-of-fit testing for a university statistics course. Interface in Turkish. <a href="https://tekw1n.github.io/istatistik-analiz-platformu/">Live demo</a></p>
       <p><strong>Highlight:</strong> parameter estimation by method of moments and maximum likelihood, including grouped and censored data, on a pure TypeScript math core whose boundaries are enforced by a test.</p>
       <p><code>TypeScript</code> <code>React</code> <code>Vitest</code></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/tekw1n/mantar_platformu"><img src="assets/card-mantar.svg" width="100%" alt="Pixel mushrooms in a night forest with map pins above them"></a>
       <h3><a href="https://github.com/tekw1n/mantar_platformu">Mantar Platformu</a></h3>
       <p>Mushroom observation and identification platform with maps and expert verification.</p>
       <p><strong>Highlight:</strong> procedural 3D mushroom models whose colours and surface detail are derived from each species' morphology text.</p>

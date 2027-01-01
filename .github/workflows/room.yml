@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 -m unittest discover -s scripts
-      - run: python3 scripts/build_assets.py room "$GITHUB_REPOSITORY_OWNER" "$RUNNER_TEMP/room.svg"
+      - run: python3 scripts/build_assets.py "$GITHUB_REPOSITORY_OWNER" "$RUNNER_TEMP/room.svg"
         env:
           GITHUB_TOKEN: ${{ github.token }}
       # The generated file lives on its own branch so main stays free of bot commits.
