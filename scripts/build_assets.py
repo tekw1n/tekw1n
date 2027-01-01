@@ -238,16 +238,6 @@ FONT = {
     " ": "00000 00000 00000 00000 00000 00000 00000",
 }
 
-CSS = """
-.twinkle{animation:twinkle 3s steps(2) infinite}
-.bob{animation:bob 3s steps(4) infinite}
-.bar{animation:bar 1.6s steps(5) infinite alternate;transform-box:fill-box;transform-origin:bottom}
-@keyframes twinkle{50%{opacity:.25}}
-@keyframes bob{50%{transform:translateY(-2px)}}
-@keyframes bar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
-"""
-
-
 class Layer:
     """A pixel grid that renders to one SVG path per colour."""
 
@@ -294,13 +284,14 @@ class Layer:
         return f"<g{attributes}>{paths}</g>"
 
 
-def write(path, width, height, label, css, body):
+def write(path, width, height, label, body, css=""):
     label = label.replace("&", "&amp;")
+    if css:
+        css = f"<style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>"
     document = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width * 4}" '
         f'height="{height * 4}" role="img" aria-label="{label}" shape-rendering="crispEdges">'
-        f"<style>{CSS}{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>"
-        f'<defs><clipPath id="frame"><rect width="{width}" height="{height}" rx="4"/></clipPath></defs>'
+        f'{css}<defs><clipPath id="frame"><rect width="{width}" height="{height}" rx="4"/></clipPath></defs>'
         f'<g clip-path="url(#frame)">{"".join(body)}</g>'
         f'<rect x=".5" y=".5" width="{width - 1}" height="{height - 1}" rx="3.5" fill="none" '
         f'stroke="{PALETTE["g"]}" shape-rendering="auto"/></svg>\n'
@@ -410,9 +401,11 @@ def build_room(commits, path):
     screen = '<clipPath id="screen"><rect x="94" y="54" width="72" height="44"/></clipPath>'
 
     css = f"""
+.twinkle{{animation:twinkle 3s steps(2) infinite}}
 .scroll{{animation:scroll 60s linear infinite}}
 .log{{font:2.2px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:{PALETTE["m"]}}}
 .steam{{animation:steam 3.3s steps(6) infinite}}
+@keyframes twinkle{{50%{{opacity:.25}}}}
 @keyframes scroll{{to{{transform:translateY({loop:g}px)}}}}
 @keyframes steam{{from{{opacity:.7}}to{{transform:translateY(-6px);opacity:0}}}}
 """
@@ -420,8 +413,8 @@ def build_room(commits, path):
     write(
         path, 280, 132,
         "Ali Kaan Turan, game developer, math & CS student: a pixel-art room at night",
-        css,
         [wall.svg(), light, *stars, *steam, *waves, screen, f'<g clip-path="url(#screen)">{log}</g>'],
+        css,
     )
 
 
@@ -430,8 +423,6 @@ def build_planeraper():
     lines = Layer()
     for index in range(30):
         lines.rect(3 + index * 47 % 139, index * 29 % 72, 1, 2 + index % 4, "gdm"[index % 3])
-    copy = Layer()
-    copy.pixels = {(x, y - 72): color for (x, y), color in lines.pixels.items()}
     enemies = Layer().sprite(ENEMY, 24, 12).sprite(ENEMY_RED, 46, 20).sprite(ENEMY_RED, 92, 20).sprite(ENEMY, 113, 12)
     burst = Layer().rect(67, 10, 10, 10, "y").rect(69, 8, 6, 14, "o").rect(65, 12, 14, 6, "o").rect(69, 12, 6, 6, "w")
     for x, y in ((62, 6), (81, 6), (62, 23), (81, 23), (59, 14), (84, 14)):
@@ -439,25 +430,15 @@ def build_planeraper():
     shots = Layer().rect(71, 42, 2, 4, "y").rect(71, 32, 2, 4, "y").rect(71, 22, 2, 4, "y")
     # Equalizer: the shots play the chords of the music
     bars = [
-        Layer().rect(x, 70 - height, 4, height, "t").svg("bar", delay(index * 0.37))
-        for index, (x, height) in enumerate(
-            zip((6, 12, 18, 24, 30, 36, 104, 110, 116, 122, 128, 134), (10, 16, 8, 13, 18, 9, 12, 17, 9, 15, 11, 7))
-        )
+        Layer().rect(x, 70 - height, 4, height, "t").svg()
+        for x, height in zip((6, 12, 18, 24, 30, 36, 104, 110, 116, 122, 128, 134), (10, 16, 8, 13, 18, 9, 12, 17, 9, 15, 11, 7))
     ]
-    css = """
-.scroll{animation:scroll 2.4s linear infinite}
-.shoot{animation:shoot .8s steps(5) infinite}
-.burst{animation:burst 1.6s steps(4) infinite;transform-origin:72px 15px}
-@keyframes scroll{to{transform:translateY(72px)}}
-@keyframes shoot{to{transform:translateY(-10px)}}
-@keyframes burst{0%{transform:scale(.3)}60%{transform:scale(1);opacity:1}100%{transform:scale(1.2);opacity:0}}
-"""
     write(
-        ASSETS / "card-planeraper.svg", 144, 72, "Pixel spaceship firing at enemies in time with an equalizer", css,
+        ASSETS / "card-planeraper.svg", 144, 72, "Pixel spaceship firing at enemies in time with an equalizer",
         [
-            sky.svg(), f'<g class="scroll">{lines.svg()}{copy.svg()}</g>', *bars, enemies.svg("bob"),
-            shots.svg("shoot"), burst.svg("burst"), Layer().sprite(SHIP, 68, 50).svg(),
-            Layer().sprite(NOTE, 48, 44).svg("bob"), Layer().sprite(NOTE, 90, 40).svg("bob", delay(1.5)),
+            sky.svg(), lines.svg(), *bars, enemies.svg(),
+            shots.svg(), burst.svg(), Layer().sprite(SHIP, 68, 50).svg(),
+            Layer().sprite(NOTE, 48, 44).svg(), Layer().sprite(NOTE, 90, 40).svg(),
         ],
     )
 
@@ -472,20 +453,12 @@ def build_esoes():
     cave.rect(0, 58, 84, 14, "d").rect(0, 58, 84, 2, "G").rect(98, 44, 46, 28, "d").rect(98, 44, 46, 2, "G")
     for x, y in ((10, 64), (30, 67), (52, 63), (70, 67), (106, 52), (124, 60), (112, 66), (134, 50)):
         cave.rect(x, y, 5, 2, "g")
-    css = """
-.push{animation:push 6s steps(36) infinite}
-.stone-in{animation:push 6s steps(36) infinite,enter 6s steps(1) infinite}
-.stone-out{animation:launch 6s linear infinite}
-@keyframes push{0%{transform:translateX(0)}50%,100%{transform:translateX(36px)}}
-@keyframes enter{50%,100%{opacity:0}}
-@keyframes launch{0%,50%{transform:translate(-22px,-20px);opacity:0}51%{transform:translate(-22px,-20px);opacity:1}58%{transform:translate(-13px,-21px)}65%{transform:translate(-5px,-14px)}72%,96%{transform:translate(0,0);opacity:1}100%{opacity:0}}
-"""
     write(
-        ASSETS / "card-esoes.svg", 144, 72, "Pixel hero pushing a stone into one portal and launching it out of another", css,
+        ASSETS / "card-esoes.svg", 144, 72, "Pixel hero pushing a stone into one portal and launching it out of another",
         [
-            cave.svg(), portal(70, 40, "v", "w").svg("twinkle"), portal(96, 8, "t", "w").svg("twinkle", delay(1)),
-            Layer().sprite(HERO, 14, 48).svg("push"), Layer().sprite(STONE, 22, 48).svg("stone-in"),
-            Layer().sprite(STONE, 122, 34).svg("stone-out"),
+            cave.svg(), portal(70, 40, "v", "w").svg(), portal(96, 8, "t", "w").svg(),
+            Layer().sprite(HERO, 14, 48).svg(), Layer().sprite(STONE, 22, 48).svg(),
+            Layer().sprite(STONE, 122, 34).svg(),
         ],
     )
 
@@ -508,13 +481,9 @@ def build_statistics():
         x = 13 + index * 12
         height = max(2, 62 - tops[x + 5] + wobble)
         color = "r" if index == 9 else "V"
-        bars.append(Layer().rect(x, 62 - height, 10, height, color).svg("grow", delay(index * 0.15)))
-    css = """
-.grow{transform-box:fill-box;transform-origin:bottom;animation:grow 5s steps(12) infinite alternate}
-@keyframes grow{0%{transform:scaleY(.55)}60%,100%{transform:scaleY(1)}}
-"""
+        bars.append(Layer().rect(x, 62 - height, 10, height, color).svg())
     write(
-        ASSETS / "card-statistics.svg", 144, 72, "Pixel histogram with a fitted normal curve", css,
+        ASSETS / "card-statistics.svg", 144, 72, "Pixel histogram with a fitted normal curve",
         [grid.svg(), *bars, curve.svg()],
     )
 
@@ -531,19 +500,15 @@ def build_mantar():
         big.rect(56 + 2 * x, 34 + 2 * y, 2, 2, color)
     small = Layer().sprite(MUSHROOM, 22, 48).sprite(MUSHROOM, 106, 48)
     spores = [
-        Layer().rect(x, y, 1, 1, "c").svg("spore", delay(index * 0.7))
-        for index, (x, y) in enumerate(((52, 50), (60, 54), (88, 52), (94, 48), (46, 44), (99, 55)))
+        Layer().rect(x, y, 1, 1, "c").svg()
+        for x, y in ((52, 50), (60, 54), (88, 52), (94, 48), (46, 44), (99, 55))
     ]
-    css = """
-.spore{animation:spore 4.2s linear infinite}
-@keyframes spore{from{opacity:0}30%{opacity:1}to{transform:translate(4px,-26px);opacity:0}}
-"""
     write(
-        ASSETS / "card-mantar.svg", 144, 72, "Pixel mushrooms in a night forest with map pins above them", css,
+        ASSETS / "card-mantar.svg", 144, 72, "Pixel mushrooms in a night forest with map pins above them",
         [
             forest.svg(), small.svg(), big.svg(), *spores,
-            Layer().sprite(PIN, 69, 22).svg("bob"), Layer().sprite(PIN, 27, 38).svg("bob", delay(1)),
-            Layer().sprite(PIN, 111, 38).svg("bob", delay(2)),
+            Layer().sprite(PIN, 69, 22).svg(), Layer().sprite(PIN, 27, 38).svg(),
+            Layer().sprite(PIN, 111, 38).svg(),
         ],
     )
 
