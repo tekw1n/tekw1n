@@ -16,6 +16,10 @@ from xml.sax.saxutils import escape
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
+# Anyone can push a commit under someone else's email, so only these accounts are shown.
+# Add the owner here when a new team repository should appear on the monitor.
+TRUSTED_OWNERS = ("tekw1n", "Ennes-ai", "DodgeU", "demol1shed")
+
 PALETTE = {
     "k": "#0D1117",  # page background
     "n": "#161B22",  # panel
@@ -317,8 +321,9 @@ def bell(x, baseline, width, height):
 
 def fetch_commits(login, token):
     """Return the newest public commits of the user as (repository, title), newest first."""
+    owners = " ".join(f"user:{owner}" for owner in TRUSTED_OWNERS)
     query = urllib.parse.urlencode(
-        {"q": f"author:{login} is:public", "sort": "author-date", "order": "desc", "per_page": 30}
+        {"q": f"author:{login} is:public {owners}", "sort": "author-date", "order": "desc", "per_page": 30}
     )
     request = urllib.request.Request(
         f"https://api.github.com/search/commits?{query}",
@@ -340,6 +345,8 @@ def commit_log(commits):
     lines = []
     for copy_top in (54, 54 - loop):
         for index, (repository, title) in enumerate(commits):
+            # Control characters are not allowed in XML and would break the whole image.
+            title = "".join(character for character in title if character.isprintable())
             room_left = max_length - len(repository) - 1
             if len(title) > room_left:
                 title = title[: max(room_left - 1, 0)] + "…"

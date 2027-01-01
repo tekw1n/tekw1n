@@ -10,7 +10,7 @@ TEXT = "{http://www.w3.org/2000/svg}text"
 
 class RoomTest(unittest.TestCase):
     def test_commit_titles_are_escaped_shortened_and_kept_in_order(self):
-        commits = [("first", "fix: <script>&</script> \"x\""), ("second", "a" * 200)]
+        commits = [("first", "fix:\x1b <script>&</script>\ufffe \"x\""), ("second", "a" * 200)]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "room.svg"
             build_room(commits, path)
