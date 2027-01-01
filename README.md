@@ -1,4 +1,4 @@
-<img src="assets/room.svg" width="100%" alt="Ali Kaan Turan, game developer, math and computer science student. Pixel-art room at night: a space shooter runs on the monitor, with a bell-curve poster, matryoshka dolls, a tower, a stone block, speakers and a potted mushroom around it.">
+<img src="https://raw.githubusercontent.com/tekw1n/tekw1n/output/room.svg" width="100%" alt="Ali Kaan Turan, game developer, math and computer science student. Pixel-art room at night: the latest commits scroll down the monitor, with a bell-curve poster, matryoshka dolls, a tower, a stone block, speakers, a potted mushroom and a model spaceship around it.">
 
 <p align="center"><sub>Every project below left something in this room.</sub></p>
 
