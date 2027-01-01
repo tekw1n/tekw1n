@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
 """Build the pixel-art SVGs used by the profile README.
 
-Run from anywhere: python3 scripts/build_assets.py
+Project cards:  python3 scripts/build_assets.py
+Animated room:  GITHUB_TOKEN=... python3 scripts/build_assets.py room <login> <output.svg>
 Sprites are text grids: one character is one pixel, "." is transparent.
 """
+import json
 import math
+import os
+import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
+
+# Anyone can push a commit under someone else's email, so only these accounts are shown.
+# Add the owner here when a new team repository should appear on the monitor.
+TRUSTED_OWNERS = ("tekw1n", "Ennes-ai", "DodgeU", "demol1shed")
 
 PALETTE = {
     "k": "#0D1117",  # page background
@@ -30,7 +41,7 @@ PALETTE = {
     "c": "#F5E6CF",  # cream
     "G": "#3FB950",  # green
     "W": "#141A2B",  # wall
-    "X": "#1B2338",  # distant trees
+    "X": "#1B2338",  # wall, lighter
     "F": "#10141F",  # floor
     "N": "#0A1024",  # night sky
 }
@@ -154,6 +165,28 @@ gnmmmmmng
 gnnnnnnng
 ggggggggg
 """
+LAMP = """
+......yyyyy...
+.....yyyyyyy..
+....yyyyyyyyy.
+...yyyyyyyyyyy
+.......d......
+......d.......
+.....d........
+....d.........
+.....d........
+......d.......
+.......d......
+.......d......
+....ddddddd...
+"""
+MUG = """
+.wwwwww..
+.wwwwwwww
+.wttwww.w
+.wttwwwww
+.wwwwww..
+"""
 HERO = """
 ..bbbb..
 .bbbbbb.
@@ -261,7 +294,7 @@ class Layer:
         return f"<g{attributes}>{paths}</g>"
 
 
-def write(name, width, height, label, css, body):
+def write(path, width, height, label, css, body):
     label = label.replace("&", "&amp;")
     document = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width * 4}" '
@@ -272,7 +305,7 @@ def write(name, width, height, label, css, body):
         f'<rect x=".5" y=".5" width="{width - 1}" height="{height - 1}" rx="3.5" fill="none" '
         f'stroke="{PALETTE["g"]}" shape-rendering="auto"/></svg>\n'
     )
-    (ASSETS / name).write_text(document, encoding="utf-8")
+    Path(path).write_text(document, encoding="utf-8")
 
 
 def delay(seconds):
@@ -286,8 +319,48 @@ def bell(x, baseline, width, height):
         yield x + column, baseline - round(height * math.exp(-z * z / 2))
 
 
-def build_room():
+def fetch_commits(login, token):
+    """Return the newest public commits of the user as (repository, title), newest first."""
+    owners = " ".join(f"user:{owner}" for owner in TRUSTED_OWNERS)
+    query = urllib.parse.urlencode(
+        {"q": f"author:{login} is:public {owners}", "sort": "author-date", "order": "desc", "per_page": 30}
+    )
+    request = urllib.request.Request(
+        f"https://api.github.com/search/commits?{query}",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        items = json.load(response)["items"]
+    # Fail the job instead of publishing an empty monitor.
+    if not items:
+        raise SystemExit("No public commits found")
+    return [(item["repository"]["name"], item["commit"]["message"].split("\n")[0]) for item in items]
+
+
+def commit_log(commits):
+    """Render the commits as tiny text. Return the SVG and the height of one full loop."""
+    line_height, max_length = 2.75, 51
+    # The loop must be at least as tall as the screen, or a gap would show.
+    loop = max(len(commits) * line_height, 44)
+    lines = []
+    for copy_top in (54, 54 - loop):
+        for index, (repository, title) in enumerate(commits):
+            # Control characters are not allowed in XML and would break the whole image.
+            title = "".join(character for character in title if character.isprintable())
+            room_left = max_length - len(repository) - 1
+            if len(title) > room_left:
+                title = title[: max(room_left - 1, 0)] + "…"
+            lines.append(
+                f'<text x="95.5" y="{copy_top + 2.2 + index * line_height:g}"><tspan fill="{PALETTE["t"]}">'
+                f"{escape(repository)}</tspan> {escape(title)}</text>"
+            )
+    return f'<g class="scroll log">{"".join(lines)}</g>', loop
+
+
+def build_room(commits, path):
     wall = Layer().rect(0, 0, 280, 118, "W").rect(0, 118, 280, 14, "F").rect(0, 117, 280, 1, "g")
+    for x in range(0, 280, 20):
+        wall.rect(x, 0, 1, 117, "X")
     wall.text("ALI KAAN TURAN", 12, 10, "w", 2).rect(12, 28, 24, 2, "t")
     wall.text("GAME DEVELOPER · MATH & CS STUDENT", 12, 34, "m")
 
@@ -314,46 +387,41 @@ def build_room():
 
     # Desk and the things on it
     wall.rect(12, 108, 256, 4, "b").rect(12, 112, 256, 2, "B").rect(20, 114, 5, 14, "B").rect(255, 114, 5, 14, "B")
-    wall.sprite(SPEAKER, 175, 95)
+    wall.sprite(LAMP, 22, 95).sprite(MUG, 50, 103)
+    wall.sprite(SPEAKER, 76, 95).sprite(SPEAKER, 175, 95)
     wall.rect(92, 52, 76, 48, "g").rect(94, 54, 72, 44, "k").rect(125, 100, 10, 6, "d").rect(117, 106, 26, 2, "d")
     wall.sprite(POT, 224, 102).sprite(MUSHROOM, 222, 90)
+    # Model ship on a stand: PlaneRaper
+    wall.rect(252, 105, 1, 2, "m").rect(249, 107, 7, 1, "d").sprite(SHIP, 248, 97)
 
     stars = [
         Layer().rect(x, y, 1, 1, "w").svg("twinkle", delay(offset))
         for x, y, offset in ((231, 14, 0), (237, 22, 1), (243, 13, 2), (251, 24, 0.5), (264, 26, 1.5), (233, 28, 2.5))
     ]
+    steam = [Layer().rect(52 + i * 3, 98, 1, 3, "m").svg("steam", delay(i * 1.1)) for i in range(2)]
     waves = [
         Layer().rect(x, 97 + i, 1, 9 - 2 * i, "t").svg("twinkle", delay(i * 0.5))
-        for i, x in enumerate((187, 190))
+        for side in (-1, 1)
+        for i, x in enumerate((72, 69) if side < 0 else (187, 190))
     ]
 
-    # Monitor: PlaneRaper
-    space = Layer()
-    for index in range(26):
-        space.rect(95 + index * 37 % 70, 54 + index * index * 7 % 44, 1, 1 + index % 2, "dm"[index % 2])
-    copy = Layer()
-    copy.pixels = {(x, y - 44): color for (x, y), color in space.pixels.items()}
-    game = [f'<g class="scroll">{space.svg()}{copy.svg()}</g>']
-    shots = Layer().rect(4, 84, 1, 3, "y").rect(4, 74, 1, 3, "y").rect(4, 64, 1, 3, "y")
-    enemies = Layer().sprite(ENEMY, 104, 60).sprite(ENEMY_RED, 126, 57).sprite(ENEMY, 148, 60)
-    game.append(enemies.svg("bob"))
-    game.append(f'<g class="fly">{Layer().sprite(SHIP, 0, 87).svg()}{shots.svg("shoot")}</g>')
-    game.append(Layer().rect(97, 56, 12, 1, "r").rect(97, 58, 8, 1, "t").svg())
+    # Monitor: the newest commits scroll down
+    log, loop = commit_log(commits)
     screen = '<clipPath id="screen"><rect x="94" y="54" width="72" height="44"/></clipPath>'
 
-    css = """
-.scroll{animation:scroll 5s linear infinite}
-.fly{transform:translateX(126px);animation:fly 8s steps(32) infinite}
-.shoot{animation:shoot .9s steps(5) infinite}
-@keyframes scroll{to{transform:translateY(44px)}}
-@keyframes fly{0%,100%{transform:translateX(103px)}50%{transform:translateX(147px)}}
-@keyframes shoot{to{transform:translateY(-10px)}}
+    css = f"""
+.scroll{{animation:scroll 60s linear infinite}}
+.log{{font:2.2px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:{PALETTE["m"]}}}
+.steam{{animation:steam 3.3s steps(6) infinite}}
+@keyframes scroll{{to{{transform:translateY({loop:g}px)}}}}
+@keyframes steam{{from{{opacity:.7}}to{{transform:translateY(-6px);opacity:0}}}}
 """
+    light = '<path d="M25 99h11l12 9H13z" fill="#FBBF24" opacity=".13"/>'
     write(
-        "room.svg", 280, 132,
+        path, 280, 132,
         "Ali Kaan Turan, game developer, math & CS student: a pixel-art room at night",
         css,
-        [wall.svg(), *stars, *waves, screen, f'<g clip-path="url(#screen)">{"".join(game)}</g>'],
+        [wall.svg(), light, *stars, *steam, *waves, screen, f'<g clip-path="url(#screen)">{log}</g>'],
     )
 
 
@@ -385,7 +453,7 @@ def build_planeraper():
 @keyframes burst{0%{transform:scale(.3)}60%{transform:scale(1);opacity:1}100%{transform:scale(1.2);opacity:0}}
 """
     write(
-        "card-planeraper.svg", 144, 72, "Pixel spaceship firing at enemies in time with an equalizer", css,
+        ASSETS / "card-planeraper.svg", 144, 72, "Pixel spaceship firing at enemies in time with an equalizer", css,
         [
             sky.svg(), f'<g class="scroll">{lines.svg()}{copy.svg()}</g>', *bars, enemies.svg("bob"),
             shots.svg("shoot"), burst.svg("burst"), Layer().sprite(SHIP, 68, 50).svg(),
@@ -413,7 +481,7 @@ def build_esoes():
 @keyframes launch{0%,50%{transform:translate(-22px,-20px);opacity:0}51%{transform:translate(-22px,-20px);opacity:1}58%{transform:translate(-13px,-21px)}65%{transform:translate(-5px,-14px)}72%,96%{transform:translate(0,0);opacity:1}100%{opacity:0}}
 """
     write(
-        "card-esoes.svg", 144, 72, "Pixel hero pushing a stone into one portal and launching it out of another", css,
+        ASSETS / "card-esoes.svg", 144, 72, "Pixel hero pushing a stone into one portal and launching it out of another", css,
         [
             cave.svg(), portal(70, 40, "v", "w").svg("twinkle"), portal(96, 8, "t", "w").svg("twinkle", delay(1)),
             Layer().sprite(HERO, 14, 48).svg("push"), Layer().sprite(STONE, 22, 48).svg("stone-in"),
@@ -446,7 +514,7 @@ def build_statistics():
 @keyframes grow{0%{transform:scaleY(.55)}60%,100%{transform:scaleY(1)}}
 """
     write(
-        "card-statistics.svg", 144, 72, "Pixel histogram with a fitted normal curve", css,
+        ASSETS / "card-statistics.svg", 144, 72, "Pixel histogram with a fitted normal curve", css,
         [grid.svg(), *bars, curve.svg()],
     )
 
@@ -471,7 +539,7 @@ def build_mantar():
 @keyframes spore{from{opacity:0}30%{opacity:1}to{transform:translate(4px,-26px);opacity:0}}
 """
     write(
-        "card-mantar.svg", 144, 72, "Pixel mushrooms in a night forest with map pins above them", css,
+        ASSETS / "card-mantar.svg", 144, 72, "Pixel mushrooms in a night forest with map pins above them", css,
         [
             forest.svg(), small.svg(), big.svg(), *spores,
             Layer().sprite(PIN, 69, 22).svg("bob"), Layer().sprite(PIN, 27, 38).svg("bob", delay(1)),
@@ -481,8 +549,11 @@ def build_mantar():
 
 
 if __name__ == "__main__":
-    build_room()
-    build_planeraper()
-    build_esoes()
-    build_statistics()
-    build_mantar()
+    if sys.argv[1:2] == ["room"]:
+        _, _, user, output = sys.argv
+        build_room(fetch_commits(user, os.environ["GITHUB_TOKEN"]), output)
+    else:
+        build_planeraper()
+        build_esoes()
+        build_statistics()
+        build_mantar()
