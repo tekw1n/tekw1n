@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Build the pixel-art SVGs used by the profile README.
+"""Build the pixel-art room shown on the profile README.
 
-Project cards:  python3 scripts/build_assets.py
-Animated room:  GITHUB_TOKEN=... python3 scripts/build_assets.py room <login> <output.svg>
+Usage: GITHUB_TOKEN=... python3 scripts/build_assets.py <login> <output.svg>
 Sprites are text grids: one character is one pixel, "." is transparent.
 """
 import json
@@ -13,8 +12,6 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
-
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 # Anyone can push a commit under someone else's email, so only these accounts are shown.
 # Add the owner here when a new team repository should appear on the monitor.
@@ -55,19 +52,6 @@ SHIP = """
 .wwwwwww.
 wwwtwtwww
 ww.wow.ww
-"""
-ENEMY = """
-v.....v
-.vvvvv.
-vvwvwvv
-vvvvvvv
-.v.v.v.
-"""
-ENEMY_RED = """
-.rrrrr.
-rrwrwrr
-rrrrrrr
-r.r.r.r
 """
 MUSHROOM = """
 .....rrrrrr.....
@@ -187,33 +171,6 @@ MUG = """
 .wttwwwww
 .wwwwww..
 """
-HERO = """
-..bbbb..
-.bbbbbb.
-.bsksks.
-..ssss..
-.tttttss
-.ttttsss
-.tttt...
-.TTTT...
-.T..T...
-.b..bb..
-"""
-NOTE = """
-..yyy
-..y.y
-..y.y
-yyyyy
-yy.yy
-"""
-PIN = """
-.ttt.
-ttwtt
-twwwt
-ttwtt
-.ttt.
-..t..
-"""
 FONT = {
     "A": "01110 10001 10001 11111 10001 10001 10001",
     "C": "01111 10000 10000 10000 10000 10000 01111",
@@ -284,14 +241,13 @@ class Layer:
         return f"<g{attributes}>{paths}</g>"
 
 
-def write(path, width, height, label, body, css=""):
+def write(path, width, height, label, body, css):
     label = label.replace("&", "&amp;")
-    if css:
-        css = f"<style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>"
     document = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width * 4}" '
         f'height="{height * 4}" role="img" aria-label="{label}" shape-rendering="crispEdges">'
-        f'{css}<defs><clipPath id="frame"><rect width="{width}" height="{height}" rx="4"/></clipPath></defs>'
+        f"<style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>"
+        f'<defs><clipPath id="frame"><rect width="{width}" height="{height}" rx="4"/></clipPath></defs>'
         f'<g clip-path="url(#frame)">{"".join(body)}</g>'
         f'<rect x=".5" y=".5" width="{width - 1}" height="{height - 1}" rx="3.5" fill="none" '
         f'stroke="{PALETTE["g"]}" shape-rendering="auto"/></svg>\n'
@@ -418,107 +374,6 @@ def build_room(commits, path):
     )
 
 
-def build_planeraper():
-    sky = Layer().rect(0, 0, 144, 72, "N")
-    lines = Layer()
-    for index in range(30):
-        lines.rect(3 + index * 47 % 139, index * 29 % 72, 1, 2 + index % 4, "gdm"[index % 3])
-    enemies = Layer().sprite(ENEMY, 24, 12).sprite(ENEMY_RED, 46, 20).sprite(ENEMY_RED, 92, 20).sprite(ENEMY, 113, 12)
-    burst = Layer().rect(67, 10, 10, 10, "y").rect(69, 8, 6, 14, "o").rect(65, 12, 14, 6, "o").rect(69, 12, 6, 6, "w")
-    for x, y in ((62, 6), (81, 6), (62, 23), (81, 23), (59, 14), (84, 14)):
-        burst.rect(x, y, 2, 2, "y")
-    shots = Layer().rect(71, 42, 2, 4, "y").rect(71, 32, 2, 4, "y").rect(71, 22, 2, 4, "y")
-    # Equalizer: the shots play the chords of the music
-    bars = [
-        Layer().rect(x, 70 - height, 4, height, "t").svg()
-        for x, height in zip((6, 12, 18, 24, 30, 36, 104, 110, 116, 122, 128, 134), (10, 16, 8, 13, 18, 9, 12, 17, 9, 15, 11, 7))
-    ]
-    write(
-        ASSETS / "card-planeraper.svg", 144, 72, "Pixel spaceship firing at enemies in time with an equalizer",
-        [
-            sky.svg(), lines.svg(), *bars, enemies.svg(),
-            shots.svg(), burst.svg(), Layer().sprite(SHIP, 68, 50).svg(),
-            Layer().sprite(NOTE, 48, 44).svg(), Layer().sprite(NOTE, 90, 40).svg(),
-        ],
-    )
-
-
-def build_esoes():
-    def portal(x, y, outer, inner):
-        return Layer().rect(x + 1, y, 4, 18, outer).rect(x, y + 2, 6, 14, outer).rect(x + 2, y + 2, 2, 14, inner)
-
-    cave = Layer().rect(0, 0, 144, 72, "n")
-    for x, y in ((8, 10), (34, 18), (60, 8), (84, 26), (20, 34), (126, 12), (104, 10), (52, 30)):
-        cave.rect(x, y, 8, 3, "g")
-    cave.rect(0, 58, 84, 14, "d").rect(0, 58, 84, 2, "G").rect(98, 44, 46, 28, "d").rect(98, 44, 46, 2, "G")
-    for x, y in ((10, 64), (30, 67), (52, 63), (70, 67), (106, 52), (124, 60), (112, 66), (134, 50)):
-        cave.rect(x, y, 5, 2, "g")
-    write(
-        ASSETS / "card-esoes.svg", 144, 72, "Pixel hero pushing a stone into one portal and launching it out of another",
-        [
-            cave.svg(), portal(70, 40, "v", "w").svg(), portal(96, 8, "t", "w").svg(),
-            Layer().sprite(HERO, 14, 48).svg(), Layer().sprite(STONE, 22, 48).svg(),
-            Layer().sprite(STONE, 122, 34).svg(),
-        ],
-    )
-
-
-def build_statistics():
-    grid = Layer().rect(0, 0, 144, 72, "k")
-    for x in range(12, 144, 12):
-        grid.rect(x, 0, 1, 72, "n")
-    for y in range(12, 72, 12):
-        grid.rect(0, y, 144, 1, "n")
-    grid.rect(10, 62, 124, 1, "m")
-    curve = Layer()
-    tops = dict(bell(12, 61, 120, 46))
-    for x, top in tops.items():
-        # Fill the vertical gap to the previous column so the curve stays connected
-        previous = tops.get(x - 1, top)
-        curve.rect(x, min(top, previous), 1, abs(top - previous) + 2, "t")
-    bars = []
-    for index, wobble in enumerate((1, -1, 3, -3, 2, -2, 3, -2, 1, 2)):
-        x = 13 + index * 12
-        height = max(2, 62 - tops[x + 5] + wobble)
-        color = "r" if index == 9 else "V"
-        bars.append(Layer().rect(x, 62 - height, 10, height, color).svg())
-    write(
-        ASSETS / "card-statistics.svg", 144, 72, "Pixel histogram with a fitted normal curve",
-        [grid.svg(), *bars, curve.svg()],
-    )
-
-
-def build_mantar():
-    forest = Layer().rect(0, 0, 144, 72, "N").rect(0, 56, 144, 16, "T").rect(0, 56, 144, 2, "G")
-    for x, height in ((4, 40), (20, 30), (34, 36), (100, 34), (114, 42), (130, 32)):
-        for row in range(height):
-            half = row % 10 // 2 + row // 8
-            forest.rect(x + 5 - half, 56 - height + row, 2 * half + 1, 1, "X")
-        forest.rect(x + 4, 52, 3, 4, "B")
-    big = Layer()
-    for (x, y), color in Layer().sprite(MUSHROOM, 0, 0).pixels.items():
-        big.rect(56 + 2 * x, 34 + 2 * y, 2, 2, color)
-    small = Layer().sprite(MUSHROOM, 22, 48).sprite(MUSHROOM, 106, 48)
-    spores = [
-        Layer().rect(x, y, 1, 1, "c").svg()
-        for x, y in ((52, 50), (60, 54), (88, 52), (94, 48), (46, 44), (99, 55))
-    ]
-    write(
-        ASSETS / "card-mantar.svg", 144, 72, "Pixel mushrooms in a night forest with map pins above them",
-        [
-            forest.svg(), small.svg(), big.svg(), *spores,
-            Layer().sprite(PIN, 69, 22).svg(), Layer().sprite(PIN, 27, 38).svg(),
-            Layer().sprite(PIN, 111, 38).svg(),
-        ],
-    )
-
-
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["room"]:
-        _, _, user, output = sys.argv
-        build_room(fetch_commits(user, os.environ["GITHUB_TOKEN"]), output)
-    else:
-        build_planeraper()
-        build_esoes()
-        build_statistics()
-        build_mantar()
+    _, user, output = sys.argv
+    build_room(fetch_commits(user, os.environ["GITHUB_TOKEN"]), output)
