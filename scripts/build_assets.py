@@ -30,7 +30,7 @@ PALETTE = {
     "c": "#F5E6CF",  # cream
     "G": "#3FB950",  # green
     "W": "#141A2B",  # wall
-    "X": "#1B2338",  # wall, lighter
+    "X": "#1B2338",  # distant trees
     "F": "#10141F",  # floor
     "N": "#0A1024",  # night sky
 }
@@ -153,28 +153,6 @@ gnmdddmng
 gnmmmmmng
 gnnnnnnng
 ggggggggg
-"""
-LAMP = """
-......yyyyy...
-.....yyyyyyy..
-....yyyyyyyyy.
-...yyyyyyyyyyy
-.......d......
-......d.......
-.....d........
-....d.........
-.....d........
-......d.......
-.......d......
-.......d......
-....ddddddd...
-"""
-MUG = """
-.wwwwww..
-.wwwwwwww
-.wttwww.w
-.wttwwwww
-.wwwwww..
 """
 HERO = """
 ..bbbb..
@@ -310,8 +288,6 @@ def bell(x, baseline, width, height):
 
 def build_room():
     wall = Layer().rect(0, 0, 280, 118, "W").rect(0, 118, 280, 14, "F").rect(0, 117, 280, 1, "g")
-    for x in range(0, 280, 20):
-        wall.rect(x, 0, 1, 117, "X")
     wall.text("ALI KAAN TURAN", 12, 10, "w", 2).rect(12, 28, 24, 2, "t")
     wall.text("GAME DEVELOPER · MATH & CS STUDENT", 12, 34, "m")
 
@@ -338,8 +314,7 @@ def build_room():
 
     # Desk and the things on it
     wall.rect(12, 108, 256, 4, "b").rect(12, 112, 256, 2, "B").rect(20, 114, 5, 14, "B").rect(255, 114, 5, 14, "B")
-    wall.sprite(LAMP, 22, 95).sprite(MUG, 50, 103)
-    wall.sprite(SPEAKER, 76, 95).sprite(SPEAKER, 175, 95)
+    wall.sprite(SPEAKER, 175, 95)
     wall.rect(92, 52, 76, 48, "g").rect(94, 54, 72, 44, "k").rect(125, 100, 10, 6, "d").rect(117, 106, 26, 2, "d")
     wall.sprite(POT, 224, 102).sprite(MUSHROOM, 222, 90)
 
@@ -347,11 +322,9 @@ def build_room():
         Layer().rect(x, y, 1, 1, "w").svg("twinkle", delay(offset))
         for x, y, offset in ((231, 14, 0), (237, 22, 1), (243, 13, 2), (251, 24, 0.5), (264, 26, 1.5), (233, 28, 2.5))
     ]
-    steam = [Layer().rect(52 + i * 3, 98, 1, 3, "m").svg("steam", delay(i * 1.1)) for i in range(2)]
     waves = [
         Layer().rect(x, 97 + i, 1, 9 - 2 * i, "t").svg("twinkle", delay(i * 0.5))
-        for side in (-1, 1)
-        for i, x in enumerate((72, 69) if side < 0 else (187, 190))
+        for i, x in enumerate((187, 190))
     ]
 
     # Monitor: PlaneRaper
@@ -372,18 +345,15 @@ def build_room():
 .scroll{animation:scroll 5s linear infinite}
 .fly{transform:translateX(126px);animation:fly 8s steps(32) infinite}
 .shoot{animation:shoot .9s steps(5) infinite}
-.steam{animation:steam 3.3s steps(6) infinite}
 @keyframes scroll{to{transform:translateY(44px)}}
 @keyframes fly{0%,100%{transform:translateX(103px)}50%{transform:translateX(147px)}}
 @keyframes shoot{to{transform:translateY(-10px)}}
-@keyframes steam{from{opacity:.7}to{transform:translateY(-6px);opacity:0}}
 """
-    light = '<path d="M25 99h11l12 9H13z" fill="#FBBF24" opacity=".13"/>'
     write(
         "room.svg", 280, 132,
         "Ali Kaan Turan, game developer, math & CS student: a pixel-art room at night",
         css,
-        [wall.svg(), light, *stars, *steam, *waves, screen, f'<g clip-path="url(#screen)">{"".join(game)}</g>'],
+        [wall.svg(), *stars, *waves, screen, f'<g clip-path="url(#screen)">{"".join(game)}</g>'],
     )
 
 
